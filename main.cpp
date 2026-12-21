@@ -1,0 +1,314 @@
+#include <iostream>
+#include "TransMap.h"
+using namespace std;
+
+constexpr string ACCOUNT = "xucan";
+constexpr string PASSWORD = "202500130106";
+
+TransMap graphT;
+TransMap graphF;
+
+void AdminOp();
+bool login();
+void UserOp();
+
+int main() {
+    // LOGO
+    cout << "欢迎进入全国交通资讯系统！" << endl;
+    cout << "请输入您的身份: " << endl;
+    cout << "1.管理员(Admin)  2.用户(User)" << endl; // 管理员进行编辑，用户进行查询
+    cout << "请输入数字(-1表示exit): ";
+    int identity = 0;
+    while (identity != -1) {
+        cin >> identity; 
+        if (identity == -1) {
+            break;
+        }
+        switch(identity) {
+            case 1:
+            AdminOp();
+            break;
+            case 2:
+            UserOp();
+            break;
+            default:
+            cout << "输入不合法！请重新输入" << endl;
+            break;
+        }
+    }
+    cout << "您已退出全国交通咨询系统，感谢您的使用！" << endl;
+    return 0;
+}
+
+void AdminOp() {
+    cout << "欢迎进入管理员界面！" << endl;
+    cout << "请先登录" << endl;
+    while (!login()) {
+        cout << "账户或密码不正确，请重新输入" << endl;
+    }
+    // 此处存在bug， 登录界面不能回退，可能陷入死循环
+    cout << "登录成功！" << endl;
+    cout << "请选择操作(option): " << endl;
+    cout << "1. 编辑城市信息（火车）" << endl;
+    cout << "2. 编辑列车时刻表信息" << endl;
+    cout << "3. 查询列车信息" << endl;
+    cout << "4. 编辑城市信息（飞机）" << endl;
+    cout << "5. 编辑航班信息" << endl;
+    cout << "6. 查询航班信息" << endl;
+    cout << "请输入数字(-1表示exit): ";
+    int option = 0;
+    while (option != -1) {
+        cin >> option;
+        if (option == -1) {
+            break;
+        }
+        int choice = 0;
+        // 7. 8. 添加: 文件输入或键盘输入
+        // 9. 删除
+        // 10. 显示所有城市 11. 显示所有路线
+        // 12. 查询耗时最短路径 13.查询花费最少路径 14. 查询中转次数最少路径
+        string file_name = "";
+        string city_name = "";
+        switch(option) {
+            case 1:
+            cin >> choice;
+            switch(choice) {
+                case 7:
+                cout << "您已选择从文件添加城市，请输入文件名: ";
+                cin >> file_name;
+                graphT.addCityFromFile(file_name);
+                break;
+                case 8:
+                cout << "您已选择手动输入添加城市， 请输入要添加的城市名: ";
+                cin >> city_name;
+                graphT.addCity(city_name);
+                break;
+                case 9:
+                cout << "您已选择删除城市， 请输入要删除的城市名: ";
+                cin >> city_name;
+                graphT.eraseCity(city_name);
+                break;
+                default:
+                cout << "输入错误！" << endl;
+                break;
+            }
+            // 7. 从文件添加城市
+            // 8. 手动输入添加城市
+            // 9. 删除城市
+            break;
+            case 2:
+            cin >> choice;
+            switch(choice) {
+                case 7:
+                cout << "您已选择从文件添加列车线路，请输入文件名: ";
+                cin >> file_name;
+                graphT.addLineFromFile(file_name);
+                break;
+                case 8:
+                cout << "您已选择手动输入添加列车线路";
+                graphT.addLine();
+                break;
+                case 9:
+                cout << "您已选择删除列车线路";
+                graphT.eraseLine();
+                break;
+                default:
+                cout << "输入错误！" << endl;
+                break;
+            }
+            // 7. 从文件添加列车线路
+            // 8. 手动输入添加列车线路
+            // 9. 删除列车线路
+            break;
+            case 3:
+            cin >> choice;
+            switch(choice) {
+                case 10:
+                graphT.showAllCities();
+                break;
+                case 11:
+                graphT.showAllLines();
+                break;
+                case 12:
+                graphT.shortestTimeLine();
+                break;
+                case 13:
+                graphT.minimalCostLine();
+                break;
+                case 14:
+                graphT.leastShiftLine();
+            }
+            // 10. 显示所有城市
+            // 11. 显示所有路线
+            // 12. 查询耗时最短列车线路
+            // 13. 查询花费最少列车线路
+            // 14. 查询中转次数最少列车线路
+            break;
+            case 4:
+            cin >> choice;
+            switch(choice) {
+                case 7:
+                cout << "您已选择从文件添加城市，请输入文件名: ";
+                cin >> file_name;
+                graphF.addCityFromFile(file_name);
+                break;
+                case 8:
+                cout << "您已选择手动输入添加城市， 请输入要添加的城市名: ";
+                cin >> city_name;
+                graphF.addCity(city_name);
+                break;
+                case 9:
+                cout << "您已选择删除城市， 请输入要删除的城市名: ";
+                cin >> city_name;
+                graphF.eraseCity(city_name);
+                break;
+                default:
+                cout << "输入错误！" << endl;
+                break;
+            }
+            // 7. 从文件添加城市
+            // 8. 手动输入添加城市
+            // 9. 删除城市
+            break;
+            case 5:
+            switch(choice) {
+                case 7:
+                cout << "您已选择从文件添加航线，请输入文件名: ";
+                cin >> file_name;
+                graphT.addLineFromFile(file_name);
+                break;
+                case 8:
+                cout << "您已选择手动输入添加航线";
+                graphT.addLine();
+                break;
+                case 9:
+                cout << "您已选择删除航线";
+                graphT.eraseLine();
+                break;
+                default:
+                cout << "输入错误！" << endl;
+                break;
+            }
+            // 7. 从文件添加航线
+            // 8. 手动输入添加航线
+            // 9. 删除航线
+            break;
+            case 6:
+            cin >> choice;
+            switch(choice) {
+                case 10:
+                graphF.showAllCities();
+                break;
+                case 11:
+                graphF.showAllLines();
+                break;
+                case 12:
+                graphF.shortestTimeLine();
+                break;
+                case 13:
+                graphF.minimalCostLine();
+                break;
+                case 14:
+                graphF.leastShiftLine();
+            }
+            // 10. 显示所有城市
+            // 11. 显示所有路线
+            // 12. 查询耗时最短航线
+            // 13. 查询花费最少航线
+            // 14. 查询中转次数最少航线
+            break;
+            default:
+            cout << "输入无效，请重新输入！" << endl;
+            break;
+        }
+    }
+
+}
+
+bool login() {
+    string account, password;
+    cout << "请输入账户: ";
+    cin >> account;
+    cout << "\n请输入密码: ";
+    cin >> password;
+    if (account == ACCOUNT && password == PASSWORD) {
+        return true;
+    }
+    return false;
+}
+
+void UserOp() {
+    cout << "欢迎进入用户界面！" << endl;
+    cout << "请选择操作(option): " << endl;
+    cout << "1. 查询列车信息" << endl;
+    cout << "2. 查询航班信息" << endl;
+    cout << "请输入数字(-1表示exit): ";
+    int option = 0;
+    while (option != -1) {
+        cin >> option;
+        if (option == -1) {
+            break;
+        }
+        int choice = 0; // 二级选择
+        // 3. 显示所有城市 4. 显示所有路线
+        // 5. 查询耗时最短路径 6.查询花费最少路径 7. 查询中转次数最少路径
+        string file_name = "";
+        string city_name = "";
+        string ;
+        switch(option) {
+            case 1:
+            cin >> choice;
+            switch(choice) {
+                case 3:
+                graphT.showAllCities();
+                break;
+                case 4:
+                graphT.showAllLines();
+                break;
+                case 5:
+                graphT.shortestTimeLine();
+                break;
+                case 6:
+                graphT.minimalCostLine();
+                break;
+                case 7:
+                graphF.leastShiftLine();
+            }
+            // 3. 显示所有城市
+            // 4. 显示所有列车线路
+            // 5. 查询耗时最短列车线路 
+            // 6. 查询花费最少列车线路
+            // 7. 查询中转次数最少列车线路
+            break;
+
+            case 2:
+            cin >> choice;
+            switch(choice) {
+                case 3:
+                graphF.showAllCities();
+                break;
+                case 4:
+                graphF.showAllLines();
+                break;
+                case 5:
+                graphF.shortestTimeLine();
+                break;
+                case 6:
+                graphF.minimalCostLine();
+                break;
+                case 7:
+                graphF.leastShiftLine();
+            }
+            // 3. 显示所有城市
+            // 4. 显示所有航线
+            // 5. 查询耗时最短航线 
+            // 6. 查询花费最少航线 
+            // 7. 查询中转次数最少航线
+            break;
+            
+            default:
+            cout << "输入无效，请重新输入！" << endl;
+            break;
+        }
+    }
+}
