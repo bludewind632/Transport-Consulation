@@ -99,7 +99,6 @@ public:
             throw;
         }
     }
-
     // 深拷贝
     ChainList(const ChainList& other) : head(nullptr), listSize(other.listSize) {
         if (other.head == nullptr) return;
@@ -119,12 +118,10 @@ public:
             throw;
         }
     }
-
     void swap(ChainList& other) noexcept {
         std::swap(head, other.head);
         std::swap(listSize, other.listSize);
     }
-
     // 拷贝赋值：先深拷贝，再交换，由 tmp 析构时释放原链表
     ChainList& operator=(const ChainList& other) {
         if (this == &other) return *this;
@@ -132,25 +129,52 @@ public:
         swap(tmp);
         return *this;
     }
+    // 移动构造
+    ChainList(ChainList&& other) noexcept
+        : head(nullptr), listSize(0) {
+        swap(other);
+    }
+    // 移动赋值
+    ChainList& operator=(ChainList&& other) noexcept {
+        if (this == &other) return *this;
 
+        clear();
+        swap(other);
+
+        return *this;
+    }
     ~ChainList() {
         clear();
     }
 
-    void insert(int idx, T val);
-    bool erase(T val);
+    void insert(int idx, const T& val);
+    bool erase(const T& val);
     void reverse();
     void sort();
-    int find(T val);
-    int output();
-    int size() {
-        return listSize;
-    }
+    int find(const T& val) const;
+    int output() const;
+    int size() const { return listSize; }
+    bool empty() const { return listSize == 0; }
     void clear();
+    // 新增头插接口
+    void push_front(const T& val) {
+        insert(0, val);
+    }
+    T& front() {
+        if (empty()) {
+            throw domain_error("链表为空！");
+        }
+        return head->val;
+    }
+    const T& front() const {
+        if (empty()) {
+            throw domain_error("链表为空！");
+        }
+        return head->val;
+    }
     
     class iterator;
     class const_iterator;
-
     iterator begin();
     iterator end();
     const_iterator begin() const;
@@ -163,7 +187,6 @@ class ChainList<T>::iterator
 {
 private:
     ListNode<T>* node;
-
     void check() const {
         if (node == nullptr) throw out_of_range("链表迭代器已到达末尾！");
     }
@@ -204,7 +227,6 @@ class ChainList<T>::const_iterator
 {
 private:
     const ListNode<T>* node;
-
     void check() const {
         if (node == nullptr) throw out_of_range("链表迭代器已到达末尾！");
     }
@@ -281,9 +303,9 @@ typename ChainList<T>::const_iterator ChainList<T>::end() const {
 // }
 
 
-// 1.插入
+// 插入
 template <typename T>
-void ChainList<T>::insert(int idx, T val) {
+void ChainList<T>::insert(int idx, const T& val) {
     // 范围判断
     if (idx < 0 || idx > listSize) {
         ostringstream os;
@@ -308,9 +330,9 @@ void ChainList<T>::insert(int idx, T val) {
     listSize++;
 }
 
-// 2.删除
+// 删除
 template <typename T>
-bool ChainList<T>::erase(T val) {
+bool ChainList<T>::erase(const T& val) {
     // 这个检查链表是否为空的逻辑其实没必要
     if (listSize == 0) {
         return false;
@@ -341,7 +363,7 @@ bool ChainList<T>::erase(T val) {
     return true;
 }
 
-// 3.反转
+// 反转
 template <typename T>
 void ChainList<T>::reverse() {
     if (listSize <= 1) return;
@@ -358,9 +380,9 @@ void ChainList<T>::reverse() {
     head = pre;
 }
 
-// 4.查找
+// 查找
 template <typename T>
-int ChainList<T>::find(T val) {
+int ChainList<T>::find(const T& val) const {
     ListNode<T>* cur = head;
     int idx = 0;
     while (cur && cur->val != val) {
@@ -371,15 +393,15 @@ int ChainList<T>::find(T val) {
     return idx;
 }
 
-// 5.输出
+// 输出
 template <typename T>
-int ChainList<T>::output() {
-    ChainList<T>::iterator it(head);
-    int ans = 0;
-    for (int i = 0; i < listSize; i++, it++) {
-        ans += i ^ (*it);
+int ChainList<T>::output() const {
+    ListNode<T>* cur = head;
+    while (cur) {
+        cout << cur->val << " ";
+        cur = cur->next;
     }
-    return ans;
+    cout << endl;
 }
 
 

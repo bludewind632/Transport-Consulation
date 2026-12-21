@@ -22,10 +22,11 @@ struct Time {
         std::swap (lt.hour, rt.hour);
         std::swap (lt.minute, rt.minute);
     }
-    Time& operator= (Time robj) {
+    Time& operator=(Time robj) {
         swap(*this, robj);
         return *this;
     }
+    bool operator==(const Time& obj) const =default;
     int getTotalMinute () const {
         return this->day * 1440 + this->hour * 60 + this->minute;
     }
@@ -61,6 +62,7 @@ public:
 
     void showAllCities();
     void showAllLines();
+    void inquireLine(const string& from_city, const string& to_city, const string& number);
     void shortestTimeLine();
     void minimalCostLine();
     void leastTransferLine();
