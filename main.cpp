@@ -136,7 +136,7 @@ void AdminOp() {
                 graphT.minimalCostLine();
                 break;
                 case 14:
-                graphT.leastShiftLine();
+                graphT.leastTransferLine();
             }
             // 10. 显示所有城市
             // 11. 显示所有路线
@@ -209,7 +209,7 @@ void AdminOp() {
                 graphF.minimalCostLine();
                 break;
                 case 14:
-                graphF.leastShiftLine();
+                graphF.leastTransferLine();
             }
             // 10. 显示所有城市
             // 11. 显示所有路线
@@ -272,7 +272,7 @@ void UserOp() {
                 graphT.minimalCostLine();
                 break;
                 case 7:
-                graphF.leastShiftLine();
+                graphF.leastTransferLine();
             }
             // 3. 显示所有城市
             // 4. 显示所有列车线路
@@ -297,7 +297,7 @@ void UserOp() {
                 graphF.minimalCostLine();
                 break;
                 case 7:
-                graphF.leastShiftLine();
+                graphF.leastTransferLine();
             }
             // 3. 显示所有城市
             // 4. 显示所有航线
