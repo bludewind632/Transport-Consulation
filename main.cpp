@@ -95,6 +95,7 @@ void AdminOp() {
                 break;
                 default:
                 cout << "输入错误！请重新输入！" << endl;
+                cin.clear();
                 break;
             }
             // 7. 从文件添加城市
@@ -123,6 +124,7 @@ void AdminOp() {
                 break;
                 default:
                 cout << "输入错误！请重新输入！" << endl;
+                cin.clear();
                 break;
             }
             // 7. 从文件添加列车线路
@@ -170,6 +172,7 @@ void AdminOp() {
                 break;
                 default:
                 cout << "输入错误！请重新输入！" << endl;
+                cin.clear();
                 break;
             }
             // 10. 显示所有城市
@@ -202,6 +205,7 @@ void AdminOp() {
                 break;
                 default:
                 cout << "输入错误！请重新输入！" << endl;
+                cin.clear();
                 break;
             }
             // 7. 从文件添加城市
@@ -230,6 +234,7 @@ void AdminOp() {
                 break;
                 default:
                 cout << "输入错误！请重新输入！" << endl;
+                cin.clear();
                 break;
             }
             // 7. 从文件添加航线
@@ -277,6 +282,7 @@ void AdminOp() {
                 break;
                 default:
                 cout << "输入错误！请重新输入！" << endl;
+                cin.clear();
                 break;
             }
             // 10. 显示所有城市
@@ -287,6 +293,7 @@ void AdminOp() {
             break;
             default:
             cout << "输入无效，请重新输入！" << endl;
+            cin.clear();
             break;
         }
     }
@@ -378,6 +385,7 @@ void UserOp() {
                 break;
                 default:
                 cout << "输入错误！请重新输入！" << endl;
+                cin.clear();
                 break;
             }
             // 3. 显示所有城市
@@ -440,6 +448,7 @@ void UserOp() {
                 break;
                 default:
                 cout << "输入错误！请重新输入！" << endl;
+                cin.clear();
                 break;
             }
             // 3. 显示所有城市
@@ -451,6 +460,7 @@ void UserOp() {
        
             default:
             cout << "输入无效，请重新输入！" << endl;
+            cin.clear();
             break;
         }
     }

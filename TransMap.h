@@ -59,6 +59,7 @@ private:
     // bool exist(const string& city_name);
     int cityID(const string& city_name);
     void printLine(LineNode& line) const;
+    void dfs(const int& city_cur_id, const int& city_to_id, Time& arrival_time, my_vector<bool>& vis, my_vector<LineNode>& path, int& cnt);
 public:
     void addCityFromFile(const string& file_name);
     void addCity(const string& city_name);
@@ -70,8 +71,10 @@ public:
 
     void showAllCities();
     void showAllLines();
-    void inquireLine(const string& from_city, const string& to_city);
+    void inquireLine(const string& city_from, const string& city_to);
     void inquireLine(const string& city_from, const string& city_to, const string& number);
+    void modifyLine(const string& city_from, const string& city_to, const string& number);
+
     void shortestTimeLine(const string& city_from, const string& city_to);
     void minimalCostLine(const string& city_from, const string& city_to);
     void leastTransferLine(const string& city_from, const string& city_to);

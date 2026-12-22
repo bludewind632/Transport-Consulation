@@ -3,11 +3,11 @@
 #include <sstream>
 #include <stdexcept>
 #include "my_vector.h"
+#include "my_pair.h"
 #include "my_ChainList.h"
 #include "TransMap.h"
 #include <iomanip>
 #include <limits>
-#include <cmath>
 using namespace std;
 
 Time getTimebyMinute(int minute) {
@@ -19,6 +19,9 @@ Time getTimebyMinute(int minute) {
 }
 bool operator<(const Time& tl, const Time& tr) {
     return ((tl.day * 1440 + tl.hour * 60 + tl.minute) < (tr.day * 1440 + tr.hour * 60 + tr.minute));
+}
+bool operator>(const Time& tl, const Time& tr) {
+    return ((tl.day * 1440 + tl.hour * 60 + tl.minute) > (tr.day * 1440 + tr.hour * 60 + tr.minute));
 }
 Time operator-(Time tl, Time tr) {
     if (tl < tr) {
@@ -105,6 +108,31 @@ void TransMap::printLine(LineNode& line) const {
     cout << line.depart_time << " " << line.arrvial_time << " " << line.duration << " "
         << setiosflags(ios_base::showpoint) << line.cost << endl;
     cout.fill(' ');
+}
+
+void TransMap::dfs(const int& city_cur_id, const int& city_to_id, Time& arrival_time, my_vector<bool>& vis, my_vector<LineNode>& path, int& cnt) {
+    if (city_cur_id == city_to_id) {
+        cout << "方案" << ++cnt << ": " << endl;
+        double total_cost = 0;
+        for (LineNode& line : path) {
+            printLine(line);
+            total_cost += line.cost;
+        }
+        cout << "总花费: " << total_cost << endl;
+        cout << "总耗时: " << path.back().arrvial_time - path.front().depart_time << endl;
+        cout << endl;
+        return;
+    }
+    for (LineNode& line : lineList[city_cur_id]) {
+        if (vis[line.to] || line.depart_time > arrival_time) {
+            continue;
+        }
+        vis[line.to] = true;
+        path.push_back(line);
+        dfs(line.to, city_to_id, line.arrvial_time, vis, path, cnt);
+        path.pop_back();
+        vis[line.to] = false;
+    }
 }
 
 void TransMap::addCityFromFile(const string& file_name) {
@@ -320,19 +348,54 @@ void TransMap::showAllLines() {
     cout << "总共" << line_num << "条线路，打印完毕！" << endl;
 }
 
-void TransMap::inquireLine(const string& from_city, const string& to_city) {}
-void TransMap::inquireLine(const string& from_city, const string& to_city, const string& number) {}
+void TransMap::inquireLine(const string& city_from, const string& city_to) {
+    int city_from_id = cityID(city_from), city_to_id = cityID(city_to);
+    if (city_from_id == -1 || city_to_id == -1) {
+        cout << "起始城市或目标城市不存在！" << endl;
+        return;
+    }
+    if (city_from_id == city_to_id) {
+        cout << "起点和终点相同，查询无效！" << endl;
+        return;
+    }
+    int n = cities.size();
+    Time start_time(0, 0, 0);
+    my_vector<bool> vis(n);
+    my_vector<LineNode> path;
+    int cnt = 0;
+    dfs(city_from_id, city_to_id, start_time, vis, path, cnt);
+    if (!cnt) {
+        cout << "不存在从城市 " << city_from << " 到城市 " << city_to << " 的路径！" << endl;
+    } else {
+        cout << "查询完毕，总共有" << cnt << "条路径！" << endl;
+    }
+}
 
-struct HeapNode {
-    double cost;
-    int id;
-    bool operator<(const HeapNode& hr) const {
-        return cost < hr.cost;
+void TransMap::inquireLine(const string& city_from, const string& city_to, const string& number) {
+    int city_from_id = cityID(city_from), city_to_id = cityID(city_to);
+    if (city_from_id == -1 || city_to_id == -1) {
+        cout << "起始城市或目标城市不存在！" << endl;
+        return;
     }
-    bool operator>(const HeapNode& hr) const {
-        return cost > hr.cost;
+    if (city_from_id == city_to_id) {
+        cout << "起点和终点相同，查询无效！" << endl;
+        return;
     }
-};
+    for (LineNode& line : lineList[city_from_id]) {
+        if (line.to == city_to_id && line.number == number) {
+            printLine(line);
+            cout << "查询成功！" << endl;
+            return;
+        }
+    }
+    cout << "查询失败，该路线不存在！" << endl;
+}
+
+void TransMap::modifyLine(const string& city_from, const string& city_to, const string& number) {
+
+}
+
+// 小根堆中的 my_pair 依次存储累计权值和线路编号
 void TransMap::shortestTimeLine(const string& city_from, const string& city_to) {
     int city_from_id = cityID(city_from);
     int city_to_id = cityID(city_to);
@@ -352,37 +415,33 @@ void TransMap::shortestTimeLine(const string& city_from, const string& city_to) 
         if (cities[i].empty()) {
             continue;
         }
-        auto& list = lineList[i];
-        auto it = list.begin();
-        while (it != list.end()) {
+        for (LineNode& line : lineList[i]) {
             int id = lines.size();
-            lines.push_back(*it);
+            lines.push_back(line);
             adj[i].push_front(id);
-            it++;
         }
     }
     int m = lines.size();
-    my_vector<double> dist(m, numeric_limits<double>::infinity()); // dist[线路编号], 表示通过该指定线路到达这条线路终点的最小花费
+    my_vector<int> dist(m, INT_MAX); // dist[线路编号], 表示通过该指定线路到达这条线路终点的最短耗时（分钟）
     my_vector<bool> vis(m); // vis[线路编号], 表示当前线路已经访问
     my_vector<int> pre(m, -1); // pre[线路编号], 表示到达当前线路的上一条线路
     // Time start_time(0, 0, 0);
-    minHeap<HeapNode> hp;
+    minHeap<my_pair<double, int>> hp;
     for (int id : adj[city_from_id]) {
         LineNode& line = lines[id];
         // if (line.depart_time < start_time) {
         //     continue;
         // }
-        double cost = line.duration.getTotalMinute(); // cost应该是int
+        double spend = line.duration.getTotalMinute();
         // 线路入堆
-        hp.push_heap({cost, id});
+        hp.push_heap({spend, id});
         // 更新dist[id]
-        dist[id] = cost;
+        dist[id] = spend;
     }
     int end_id = -1; // 最后一条线路的编号
     while (!hp.empty()) {
-        HeapNode cur = move(hp.top());
+        auto [cur_spend, cur_id] = hp.top();
         hp.pop_heap();
-        int cur_id = cur.id;
         if (vis[cur_id]) {
             continue;
         }
@@ -398,12 +457,12 @@ void TransMap::shortestTimeLine(const string& city_from, const string& city_to) 
                 continue;
             }
             int wait_time = (nxt_line.depart_time - cur_line.arrvial_time).getTotalMinute();
-            double new_cost = dist[cur_id] + wait_time + nxt_line.duration.getTotalMinute();
+            double new_spend = dist[cur_id] + wait_time + nxt_line.duration.getTotalMinute();
             // double new_cost = dist[cur_id] + nxt_line.arrival_time.getTotalMinute() - cur_line.arrival_time.getTotalMinute();
-            if (new_cost < dist[nxt_id]) {
-                dist[nxt_id] = new_cost;
+            if (new_spend < dist[nxt_id]) {
+                dist[nxt_id] = new_spend;
                 pre[nxt_id] = cur_id;
-                hp.push_heap({new_cost, nxt_id});
+                hp.push_heap({new_spend, nxt_id});
             }
         }
     }
@@ -422,6 +481,7 @@ void TransMap::shortestTimeLine(const string& city_from, const string& city_to) 
         // cout << lines[i];
     }
     cout << "总耗时：" << dist[end_id] << " 分钟" << endl;
+    cout << "总耗时: " << getTimebyMinute(dist[end_id]) << endl;
 }
 
 void TransMap::minimalCostLine(const string& city_from, const string& city_to) {
@@ -443,13 +503,10 @@ void TransMap::minimalCostLine(const string& city_from, const string& city_to) {
         if (cities[i].empty()) {
             continue;
         }
-        auto& list = lineList[i];
-        auto it = list.begin();
-        while (it != list.end()) {
+        for (LineNode& line : lineList[i]) {
             int id = lines.size();
-            lines.push_back(*it);
+            lines.push_back(line);
             adj[i].push_front(id);
-            it++;
         }
     }
     int m = lines.size();
@@ -457,7 +514,7 @@ void TransMap::minimalCostLine(const string& city_from, const string& city_to) {
     my_vector<bool> vis(m); // vis[线路编号], 表示当前线路已经访问
     my_vector<int> pre(m, -1); // pre[线路编号], 表示到达当前线路的上一条线路
     Time start_time(0, 0, 0);
-    minHeap<HeapNode> hp;
+    minHeap<my_pair<double, int>> hp;
     for (int id : adj[city_from_id]) {
         LineNode& line = lines[id];
         if (line.depart_time < start_time) {
@@ -471,9 +528,8 @@ void TransMap::minimalCostLine(const string& city_from, const string& city_to) {
     }
     int end_id = -1; // 最后一条线路的编号
     while (!hp.empty()) {
-        HeapNode cur = move(hp.top());
+        auto [cur_cost, cur_id] = hp.top();
         hp.pop_heap();
-        int cur_id = cur.id;
         if (vis[cur_id]) {
             continue;
         }
@@ -541,37 +597,33 @@ void TransMap::leastTransferLine(const string& city_from, const string& city_to)
         if (cities[i].empty()) {
             continue;
         }
-        auto& list = lineList[i];
-        auto it = list.begin();
-        while (it != list.end()) {
+        for (LineNode& line : lineList[i]) {
             int id = lines.size();
-            lines.push_back(*it);
+            lines.push_back(line);
             adj[i].push_front(id);
-            it++;
         }
     }
     int m = lines.size();
-    my_vector<double> dist(m, numeric_limits<double>::infinity()); // dist[线路编号], 表示通过该指定线路到达这条线路终点的最小花费
+    my_vector<int> dist(m, INT_MAX); // dist[线路编号], 表示通过该指定线路到达这条线路终点的最少中转次数
     my_vector<bool> vis(m); // vis[线路编号], 表示当前线路已经访问
     my_vector<int> pre(m, -1); // pre[线路编号], 表示到达当前线路的上一条线路
     Time start_time(0, 0, 0);
-    minHeap<HeapNode> hp;
+    minHeap<my_pair<int, int>> hp; // my_pair<int, int> = 中转次数，线路编号
     for (int id : adj[city_from_id]) {
         LineNode& line = lines[id];
         if (line.depart_time < start_time) {
             continue;
         }
-        double cost = 0; // cost按理说应该是int
+        int shift = 0;
         // 线路入堆
-        hp.push_heap({cost, id});
+        hp.push_heap({shift, id});
         // 更新dist[id]
-        dist[id] = cost;
+        dist[id] = shift;
     }
     int end_id = -1; // 最后一条线路的编号
     while (!hp.empty()) {
-        HeapNode cur = move(hp.top());
+        auto [cur_shift, cur_id] = hp.top();
         hp.pop_heap();
-        int cur_id = cur.id;
         if (vis[cur_id]) {
             continue;
         }
@@ -586,11 +638,11 @@ void TransMap::leastTransferLine(const string& city_from, const string& city_to)
             if (nxt_line.depart_time < cur_line.arrvial_time) {
                 continue;
             }
-            double new_cost = cur.cost + (cur_line.number == nxt_line.number ? 0 : 1);
-            if (new_cost < dist[nxt_id]) {
-                dist[nxt_id] = new_cost;
+            double new_shift = cur_shift + (cur_line.number == nxt_line.number ? 0 : 1);
+            if (new_shift < dist[nxt_id]) {
+                dist[nxt_id] = new_shift;
                 pre[nxt_id] = cur_id;
-                hp.push_heap({new_cost, nxt_id});
+                hp.push_heap({new_shift, nxt_id});
             }
         }
     }
@@ -604,11 +656,9 @@ void TransMap::leastTransferLine(const string& city_from, const string& city_to)
         path.push_front(i);
     }
     cout << "从城市 " << city_from << " 到城市 " << city_to << "的中转最少方案: " << endl;
-    // double total_cost = 0;
     for (int i : path) {
         printLine(lines[i]);
         // cout << lines[i];
-        // total_cost += lines[i].cost;
     }
     cout << "总中转次数为 " << dist[end_id] << " 次" << endl;
 }
