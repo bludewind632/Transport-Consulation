@@ -69,6 +69,7 @@ public:
 
     void showAllCities();
     void showAllLines();
+    void inquireLine(const string& from_city, const string& to_city);
     void inquireLine(const string& city_from, const string& city_to, const string& number);
     void shortestTimeLine(const string& city_from, const string& city_to);
     void minimalCostLine(const string& city_from, const string& city_to);
