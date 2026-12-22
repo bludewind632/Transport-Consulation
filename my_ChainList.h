@@ -152,7 +152,7 @@ public:
     void reverse();
     void sort();
     int find(const T& val) const;
-    int output() const;
+    void output() const;
     int size() const { return listSize; }
     bool empty() const { return listSize == 0; }
     void clear();
@@ -395,7 +395,7 @@ int ChainList<T>::find(const T& val) const {
 
 // 输出
 template <typename T>
-int ChainList<T>::output() const {
+void ChainList<T>::output() const {
     ListNode<T>* cur = head;
     while (cur) {
         cout << cur->val << " ";

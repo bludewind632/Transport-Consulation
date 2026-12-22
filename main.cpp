@@ -69,8 +69,13 @@ void AdminOp() {
         // 12. 查询耗时最短路径 13.查询花费最少路径 14. 查询中转次数最少路径
         string file_name = "";
         string city_name = "";
+        string city_from = "", city_to = "";
         switch(option) {
             case 1:
+            cout << "7. 从文件添加城市" << endl;
+            cout << "8. 手动输入添加城市" << endl;
+            cout << "9. 删除城市" << endl;
+            cout << "请输入数字: ";
             cin >> choice;
             switch(choice) {
                 case 7:
@@ -130,13 +135,31 @@ void AdminOp() {
                 graphT.showAllLines();
                 break;
                 case 12:
-                graphT.shortestTimeLine();
+                cout << "您已选择查询耗时最短线路" << endl;
+                cout << "请输入起始城市名: ";
+                cin >> city_from;
+                cout << "请输入目标城市名: ";
+                cin >> city_to;
+                graphT.shortestTimeLine(city_from, city_to);
                 break;
                 case 13:
-                graphT.minimalCostLine();
+                cout << "您已选择查询花费最少线路" << endl;
+                cout << "请输入起始城市名: ";
+                cin >> city_from;
+                cout << "请输入目标城市名: ";
+                cin >> city_to;
+                graphT.minimalCostLine(city_from, city_to);
                 break;
                 case 14:
-                graphT.leastTransferLine();
+                cout << "您已选择查询中转最少线路" << endl;
+                cout << "请输入起始城市名: ";
+                cin >> city_from;
+                cout << "请输入目标城市名: ";
+                cin >> city_to;
+                graphT.leastTransferLine(city_from, city_to);
+                break;
+                default:
+                break;
             }
             // 10. 显示所有城市
             // 11. 显示所有路线
@@ -145,6 +168,10 @@ void AdminOp() {
             // 14. 查询中转次数最少列车线路
             break;
             case 4:
+            cout << "7. 从文件添加城市" << endl;
+            cout << "8. 手动输入添加城市" << endl;
+            cout << "9. 删除城市" << endl;
+            cout << "请输入数字: ";
             cin >> choice;
             switch(choice) {
                 case 7:
@@ -171,6 +198,7 @@ void AdminOp() {
             // 9. 删除城市
             break;
             case 5:
+            cin >> choice;
             switch(choice) {
                 case 7:
                 cout << "您已选择从文件添加航线，请输入文件名: ";
@@ -203,13 +231,29 @@ void AdminOp() {
                 graphF.showAllLines();
                 break;
                 case 12:
-                graphF.shortestTimeLine();
+                cout << "您已选择查询耗时最短线路" << endl;
+                cout << "请输入起始城市名: ";
+                cin >> city_from;
+                cout << "请输入目标城市名: ";
+                cin >> city_to;
+                graphF.shortestTimeLine(city_from, city_to);
                 break;
                 case 13:
-                graphF.minimalCostLine();
+                cout << "您已选择查询花费最少线路" << endl;
+                cout << "请输入起始城市名: ";
+                cin >> city_from;
+                cout << "请输入目标城市名: ";
+                cin >> city_to;
+                graphF.minimalCostLine(city_from, city_to);
                 break;
                 case 14:
-                graphF.leastTransferLine();
+                cout << "您已选择查询中转最少线路" << endl;
+                cout << "请输入起始城市名: ";
+                cin >> city_from;
+                cout << "请输入目标城市名: ";
+                cin >> city_to;
+                graphF.leastTransferLine(city_from, city_to);
+                break;
             }
             // 10. 显示所有城市
             // 11. 显示所有路线
@@ -250,29 +294,58 @@ void UserOp() {
             break;
         }
         int choice = 0; // 二级选择
-        // 3. 显示所有城市 4. 显示所有路线
-        // 5. 查询耗时最短路径 6.查询花费最少路径 7. 查询中转次数最少路径
+        // 3. 显示所有城市 4. 显示所有路线 5. 查询路线
+        // 6. 查询耗时最短路径 7.查询花费最少路径 8. 查询中转次数最少路径
         string file_name = "";
-        string city_name = "";
-        string ;
+        string city_from = "";
+        string city_to = "";
+        string number = "";
         switch(option) {
             case 1:
             cin >> choice;
             switch(choice) {
                 case 3:
+                cout << "您已选择显示所有城市" << endl;
                 graphT.showAllCities();
                 break;
                 case 4:
+                cout << "您已选择显示所有线路" << endl;
                 graphT.showAllLines();
                 break;
                 case 5:
-                graphT.shortestTimeLine();
+                cout << "您已选择查询线路" << endl;
+                cout << "请输入起始城市名: ";
+                cin >> city_from;
+                cout << "请输入目标城市名: ";
+                cin >> city_to;
+                cout << "请输入班次: ";
+                cin >> number;
+                graphT.inquireLine(city_from, city_to, number);
                 break;
                 case 6:
-                graphT.minimalCostLine();
+                cout << "您已选择查询耗时最短线路" << endl;
+                cout << "请输入起始城市名: ";
+                cin >> city_from;
+                cout << "请输入目标城市名: ";
+                cin >> city_to;
+                graphT.shortestTimeLine(city_from, city_to);
                 break;
                 case 7:
-                graphF.leastTransferLine();
+                cout << "您已选择查询花费最少线路" << endl;
+                cout << "请输入起始城市名: ";
+                cin >> city_from;
+                cout << "请输入目标城市名: ";
+                cin >> city_to;
+                graphT.minimalCostLine(city_from, city_to);
+                break;
+                case 8:
+                cout << "您已选择查询中转最少线路" << endl;
+                cout << "请输入起始城市名: ";
+                cin >> city_from;
+                cout << "请输入目标城市名: ";
+                cin >> city_to;
+                graphT.leastTransferLine(city_from, city_to);
+                break;
             }
             // 3. 显示所有城市
             // 4. 显示所有列车线路
@@ -285,19 +358,47 @@ void UserOp() {
             cin >> choice;
             switch(choice) {
                 case 3:
+                cout << "您已选择显示所有城市" << endl;
                 graphF.showAllCities();
                 break;
                 case 4:
+                cout << "您已选择显示所有航线" << endl;
                 graphF.showAllLines();
                 break;
                 case 5:
-                graphF.shortestTimeLine();
+                cout << "您已选择查询航线" << endl;
+                cout << "请输入起始城市名: ";
+                cin >> city_from;
+                cout << "请输入目标城市名: ";
+                cin >> city_to;
+                cout << "请输入班次: ";
+                cin >> number;
+                graphF.inquireLine(city_from, city_to, number);
                 break;
                 case 6:
-                graphF.minimalCostLine();
+                cout << "您已选择查询耗时最短航线" << endl;
+                cout << "请输入起始城市名: ";
+                cin >> city_from;
+                cout << "请输入目标城市名: ";
+                cin >> city_to;
+                graphF.shortestTimeLine(city_from, city_to);
                 break;
                 case 7:
-                graphF.leastTransferLine();
+                cout << "您已选择查询花费最少航线" << endl;
+                cout << "请输入起始城市名: ";
+                cin >> city_from;
+                cout << "请输入目标城市名: ";
+                cin >> city_to;
+                graphF.minimalCostLine(city_from, city_to);
+                break;
+                case 8:
+                cout << "您已选择查询花费最少航线" << endl;
+                cout << "请输入起始城市名: ";
+                cin >> city_from;
+                cout << "请输入目标城市名: ";
+                cin >> city_to;
+                graphF.leastTransferLine(city_from, city_to);
+                break;
             }
             // 3. 显示所有城市
             // 4. 显示所有航线
@@ -305,7 +406,7 @@ void UserOp() {
             // 6. 查询花费最少航线 
             // 7. 查询中转次数最少航线
             break;
-            
+       
             default:
             cout << "输入无效，请重新输入！" << endl;
             break;

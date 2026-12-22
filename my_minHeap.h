@@ -27,7 +27,9 @@ public:
     minHeap(int capacity = 50) : heapCapacity(capacity), heapSize(0) {
         heap = new T[heapCapacity];
     }
-    ~minHeap() {}
+    ~minHeap() {
+        delete[] heap;
+    }
     void push_heap(T val);
     void pop_heap();
     T& top() {
@@ -58,7 +60,6 @@ void minHeap<T>::pop_heap() {
     if (heapSize == 0) {
         throw domain_error("堆内没有元素！");
     }
-    heap[1].~T();
     T val = heap[heapSize--];
     int cur_idx = 1, child_idx = 2;
     while (child_idx <= heapSize) {

@@ -31,6 +31,11 @@ struct Time {
         return this->day * 1440 + this->hour * 60 + this->minute;
     }
 };
+Time getTimebyMinute(int minute);
+bool operator<(const Time& tl, const Time& tr);
+Time operator-(Time tl, Time tr);
+istream& operator>>(istream& in, Time& t);
+ostream& operator<<(ostream& out, const Time& t);
 
 struct LineNode {
     int from; // 起始城市编号
@@ -41,6 +46,8 @@ struct LineNode {
     Time duration; // 用时
     double cost; // 票价（花费）
 };
+bool operator==(const LineNode& ll, const LineNode& lr);
+ostream& operator<<(ostream& out, const LineNode& line);
 
 class TransMap
 {
@@ -62,10 +69,10 @@ public:
 
     void showAllCities();
     void showAllLines();
-    void inquireLine(const string& from_city, const string& to_city, const string& number);
-    void shortestTimeLine();
-    void minimalCostLine();
-    void leastTransferLine();
+    void inquireLine(const string& city_from, const string& city_to, const string& number);
+    void shortestTimeLine(const string& city_from, const string& city_to);
+    void minimalCostLine(const string& city_from, const string& city_to);
+    void leastTransferLine(const string& city_from, const string& city_to);
 
 };
 

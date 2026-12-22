@@ -28,9 +28,21 @@ private:
     }
 
 public:
-    my_vector(int capacity = 50) : arrSize(0), arrCapacity(capacity) {
-        if (capacity < 0) throw invalid_argument("容量不能为负数！");
+    // 默认空容器，预留50个位置
+    my_vector() : arrSize(0), arrCapacity(50) {
         arr = new T[arrCapacity];
+    }
+
+    // 创建 n 个元素，数字初始化为0，bool初始化为false
+    explicit my_vector(int n) : arrSize(n), arrCapacity(n) {
+        if (n < 0) throw invalid_argument("元素个数不能为负数！");
+        arr = new T[n]{};
+    }
+
+    my_vector(int n, const T& val) : my_vector(n) {
+        for (int i = 0; i < n; i++) {
+            arr[i] = val;
+        }
     }
 
     // 拷贝构造：申请独立的数组，逐个复制元素

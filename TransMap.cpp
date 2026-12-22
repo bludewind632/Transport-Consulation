@@ -6,6 +6,8 @@
 #include "my_ChainList.h"
 #include "TransMap.h"
 #include <iomanip>
+#include <limits>
+#include <cmath>
 using namespace std;
 
 Time getTimebyMinute(int minute) {
@@ -48,11 +50,11 @@ istream& operator>>(istream& in, Time& t) {
 }
 ostream& operator<<(ostream &out, const Time &time) {
     // 空白用'0'填充
-    cout.fill('0');
+    out.fill('0');
     out << setw(2) << setiosflags(ios_base::right) <<time.hour << ":" 
         << setw(2) << time.minute << resetiosflags(ios_base::right) 
         << "," << setiosflags(ios_base::showpos) << time.day << resetiosflags(ios_base::showpos);
-    cout.fill(' ');
+    out.fill(' ');
     return out;
 }
 // bool operator == (const Time& tl, const Time& tr) {
@@ -62,17 +64,17 @@ ostream& operator<<(ostream &out, const Time &time) {
 
 // LineNode==重载（路线比较相等）
 bool operator==(const LineNode& ll, const LineNode& lr) {
-    return (ll.from == lr.from) && (ll.to == lr.to) && (ll.number == lr.number);
+    return (ll.from == lr.from) && (ll.to == lr.to) && (ll.number == lr.number) && (ll.depart_time == lr.depart_time);
 }
 // 运算符'<<'重载以美化 LineNode 对象的输入
 ostream& operator<<(ostream &out, const LineNode &line) {
     // cout << "出发城市|到达城市|班次名|出发时间|到达时间|路程用时|路程票价" << endl;
-    cout << setw(10) << line.from << " " <<  setw(10) << line.to 
+    out << setw(10) << line.from << " " <<  setw(10) << line.to 
         << " " << setw(6) << line.number << " ";
-    cout.fill('0');
-    cout << line.depart_time << " " << line.arrvial_time << " " << line.duration << " "
+    out.fill('0');
+    out << line.depart_time << " " << line.arrvial_time << " " << line.duration << " "
         << setiosflags(ios_base::showpoint) << line.cost << endl;
-    cout.fill(' ');
+    out.fill(' ');
     return out;
 }
 
@@ -183,6 +185,7 @@ void TransMap::addLineFromFile(const string& file_name) {
             cout << "城市 " << city_to << " 不存在，请先添加该城市！" << endl;
             return;
         }
+        // 如果重复添加同一条线路怎么办？
         lineList[city_from_id].push_front(LineNode(city_from_id, city_to_id, number, depart_time, arrival_time, duration, cost));
         line_num++;
     }
@@ -262,8 +265,12 @@ void TransMap::eraseLine() {
     tar.from = city_from_id;
     tar.to = city_to_id;
     tar.number = number;
-    lineList[city_from_id].erase(tar);
-    line_num--;
+    if (lineList[city_from_id].erase(tar)) {
+        line_num--;
+        cout << "该线路删除成功！" << endl;
+    } else {
+        cout << "该线路不存在，删除无效！" << endl;
+    }
 }
 
 void TransMap::showAllCities() {
@@ -271,10 +278,11 @@ void TransMap::showAllCities() {
         cout << "当前交通图中没有城市！" << endl;
         return;
     }
-    cout << "列出当前交通图中所有城市: " << endl;
+    cout << "城市信息表: " << endl;
+    cout << "城市编号|城市名称|出发线路数量" << endl;
     for (int i = 0; i < cities.size(); i++) {
         if (!cities[i].empty()) {
-            cout << cities[i] << endl;
+            cout << setw(7) << i << setw(10) << cities[i]  << setw(10) << lineList[i].size() << endl;
         }
     }
     cout << "总共" << city_num << "个城市，打印完毕！" << endl;
@@ -284,7 +292,7 @@ void TransMap::showAllLines() {
         cout << "当前交通图中没有线路！" << endl;
         return;
     }
-    cout << "列出当前交通图中所有线路: " << endl;
+    cout << "交通线路信息表: " << endl;
     cout << "出发城市|到达城市|班次名|出发时间|到达时间|路程用时|路程票价" << endl;
     for (int i = 0; i < lineList.size(); i++) {
         auto& list = lineList[i];
@@ -297,7 +305,58 @@ void TransMap::showAllLines() {
     cout << "总共" << line_num << "个城市，打印完毕！" << endl;
 }
 
-void inquireLine(const string& from_city, const string& to_city, const string& number) {}
-void TransMap::shortestTimeLine() {}
-void TransMap::minimalCostLine() {}
-void TransMap::leastTransferLine() {}
+void TransMap::inquireLine(const string& from_city, const string& to_city, const string& number) {}
+void TransMap::shortestTimeLine(const string& city_from, const string& city_to) {
+
+}
+
+struct PathNode {
+    int city_pre = -1;
+    LineNode line;
+};
+struct HeapNode {
+
+};
+
+void TransMap::minimalCostLine(const string& city_from, const string& city_to) {
+    int city_from_id = cityID(city_from);
+    int city_to_id = cityID(city_to);
+    if (city_from_id == -1 || city_to_id == -1) {
+        cout << "起始城市或目标城市不存在！" << endl;
+        return;
+    }
+    if (city_from_id == city_to_id) {
+        cout << "起点和终点相同，无需乘车！" << endl;
+        return;
+    }
+
+    int n = cities.size();
+    my_vector<double> dist(n, numeric_limits<double>::infinity());
+    my_vector<bool> vis(n);
+    my_vector<int> pre(n);
+    minHeap<pair<double, int>> hp;
+    dist[city_from_id] = 0;
+    hp.push_heap({0, city_from_id});
+    while (!hp.empty()) {
+        auto [cost, id] = hp.top();
+        hp.pop_heap();
+        if (vis[id]) continue;
+        vis[id] = true;
+        if (id == city_to_id) break;
+
+        for (const auto& line : lineList[id]) {
+            int to = line.to;
+            double new_cost = cost + line.cost;
+            if (new_cost < dist[to]) {
+                dist[to] = new_cost;
+                pre[to] = {id, line};
+                hp.push_heap({new_cost, to});
+            }
+        }
+    }
+
+    
+}
+void TransMap::leastTransferLine(const string& city_from, const string& city_to) {
+
+}
