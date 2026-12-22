@@ -58,6 +58,7 @@ private:
     my_vector<string> cities; // cities[i] = "城市名称"
     // bool exist(const string& city_name);
     int cityID(const string& city_name);
+    void printLine(LineNode& line) const;
 public:
     void addCityFromFile(const string& file_name);
     void addCity(const string& city_name);

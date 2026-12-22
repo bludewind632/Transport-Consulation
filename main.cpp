@@ -15,11 +15,11 @@ void UserOp();
 int main() {
     // LOGO
     cout << "欢迎进入全国交通资讯系统！" << endl;
-    cout << "请输入您的身份: " << endl;
-    cout << "1.管理员(Admin)  2.用户(User)" << endl; // 管理员进行编辑，用户进行查询
-    cout << "请输入数字(-1表示exit): ";
     int identity = 0;
     while (identity != -1) {
+        cout << "请输入您的身份: " << endl;
+        cout << "1.管理员(Admin)  2.用户(User)" << endl; // 管理员进行编辑，用户进行查询
+        cout << "请输入数字(-1表示exit): ";
         cin >> identity; 
         if (identity == -1) {
             break;
@@ -46,18 +46,18 @@ void AdminOp() {
     while (!login()) {
         cout << "账户或密码不正确，请重新输入" << endl;
     }
-    // 此处存在bug， 登录界面不能回退，可能陷入死循环
     cout << "登录成功！" << endl;
-    cout << "请选择操作(option): " << endl;
-    cout << "1. 编辑城市信息（火车）" << endl;
-    cout << "2. 编辑列车时刻表信息" << endl;
-    cout << "3. 查询列车信息" << endl;
-    cout << "4. 编辑城市信息（飞机）" << endl;
-    cout << "5. 编辑航班信息" << endl;
-    cout << "6. 查询航班信息" << endl;
-    cout << "请输入数字(-1表示exit): ";
+    // 此处存在bug， 登录界面不能回退，可能陷入死循环
     int option = 0;
     while (option != -1) {
+        cout << "请选择操作(option): " << endl;
+        cout << "1. 编辑城市信息（火车）" << endl;
+        cout << "2. 编辑列车时刻表信息" << endl;
+        cout << "3. 查询列车信息" << endl;
+        cout << "4. 编辑城市信息（飞机）" << endl;
+        cout << "5. 编辑航班信息" << endl;
+        cout << "6. 查询航班信息" << endl;
+        cout << "请输入数字(-1表示exit): ";
         cin >> option;
         if (option == -1) {
             break;
@@ -75,7 +75,7 @@ void AdminOp() {
             cout << "7. 从文件添加城市" << endl;
             cout << "8. 手动输入添加城市" << endl;
             cout << "9. 删除城市" << endl;
-            cout << "请输入数字: ";
+            cout << "请选择: ";
             cin >> choice;
             switch(choice) {
                 case 7:
@@ -94,7 +94,7 @@ void AdminOp() {
                 graphT.eraseCity(city_name);
                 break;
                 default:
-                cout << "输入错误！" << endl;
+                cout << "输入错误！请重新输入！" << endl;
                 break;
             }
             // 7. 从文件添加城市
@@ -102,6 +102,10 @@ void AdminOp() {
             // 9. 删除城市
             break;
             case 2:
+            cout << "7. 从文件添加线路" << endl;
+            cout << "8. 手动输入添加线路" << endl;
+            cout << "9. 删除线路" << endl;
+            cout << "请选择: " << endl;
             cin >> choice;
             switch(choice) {
                 case 7:
@@ -118,7 +122,7 @@ void AdminOp() {
                 graphT.eraseLine();
                 break;
                 default:
-                cout << "输入错误！" << endl;
+                cout << "输入错误！请重新输入！" << endl;
                 break;
             }
             // 7. 从文件添加列车线路
@@ -126,6 +130,12 @@ void AdminOp() {
             // 9. 删除列车线路
             break;
             case 3:
+            cout << "10. 显示所有城市" << endl;
+            cout << "11. 显示所有线路" << endl;
+            cout << "12. 查询耗时最短列车线路" << endl;
+            cout << "13. 查询最少花费列车线路" << endl;
+            cout << "14. 查询中转最少列车线路" << endl;
+            cout << "请选择: ";
             cin >> choice;
             switch(choice) {
                 case 10:
@@ -159,6 +169,7 @@ void AdminOp() {
                 graphT.leastTransferLine(city_from, city_to);
                 break;
                 default:
+                cout << "输入错误！请重新输入！" << endl;
                 break;
             }
             // 10. 显示所有城市
@@ -171,7 +182,7 @@ void AdminOp() {
             cout << "7. 从文件添加城市" << endl;
             cout << "8. 手动输入添加城市" << endl;
             cout << "9. 删除城市" << endl;
-            cout << "请输入数字: ";
+            cout << "请选择: ";
             cin >> choice;
             switch(choice) {
                 case 7:
@@ -190,7 +201,7 @@ void AdminOp() {
                 graphF.eraseCity(city_name);
                 break;
                 default:
-                cout << "输入错误！" << endl;
+                cout << "输入错误！请重新输入！" << endl;
                 break;
             }
             // 7. 从文件添加城市
@@ -198,23 +209,27 @@ void AdminOp() {
             // 9. 删除城市
             break;
             case 5:
+            cout << "7. 从文件添加航线" << endl;
+            cout << "8. 手动输入添加航线" << endl;
+            cout << "9. 删除航线" << endl;
+            cout << "请选择: " << endl;
             cin >> choice;
             switch(choice) {
                 case 7:
                 cout << "您已选择从文件添加航线，请输入文件名: ";
                 cin >> file_name;
-                graphT.addLineFromFile(file_name);
+                graphF.addLineFromFile(file_name);
                 break;
                 case 8:
                 cout << "您已选择手动输入添加航线";
-                graphT.addLine();
+                graphF.addLine();
                 break;
                 case 9:
                 cout << "您已选择删除航线";
-                graphT.eraseLine();
+                graphF.eraseLine();
                 break;
                 default:
-                cout << "输入错误！" << endl;
+                cout << "输入错误！请重新输入！" << endl;
                 break;
             }
             // 7. 从文件添加航线
@@ -222,6 +237,12 @@ void AdminOp() {
             // 9. 删除航线
             break;
             case 6:
+            cout << "10. 显示所有城市" << endl;
+            cout << "11. 显示所有航线" << endl;
+            cout << "12. 查询耗时最短航线" << endl;
+            cout << "13. 查询最少花费航线" << endl;
+            cout << "14. 查询中转最少航线" << endl;
+            cout << "请选择: ";
             cin >> choice;
             switch(choice) {
                 case 10:
@@ -254,9 +275,12 @@ void AdminOp() {
                 cin >> city_to;
                 graphF.leastTransferLine(city_from, city_to);
                 break;
+                default:
+                cout << "输入错误！请重新输入！" << endl;
+                break;
             }
             // 10. 显示所有城市
-            // 11. 显示所有路线
+            // 11. 显示所有航线
             // 12. 查询耗时最短航线
             // 13. 查询花费最少航线
             // 14. 查询中转次数最少航线
@@ -273,7 +297,7 @@ bool login() {
     string account, password;
     cout << "请输入账户: ";
     cin >> account;
-    cout << "\n请输入密码: ";
+    cout << "请输入密码: ";
     cin >> password;
     if (account == ACCOUNT && password == PASSWORD) {
         return true;
@@ -283,18 +307,18 @@ bool login() {
 
 void UserOp() {
     cout << "欢迎进入用户界面！" << endl;
-    cout << "请选择操作(option): " << endl;
-    cout << "1. 查询列车信息" << endl;
-    cout << "2. 查询航班信息" << endl;
-    cout << "请输入数字(-1表示exit): ";
     int option = 0;
     while (option != -1) {
+        cout << "请选择操作(option): " << endl;
+        cout << "1. 查询列车信息" << endl;
+        cout << "2. 查询航班信息" << endl;
+        cout << "请输入数字(-1表示exit): ";
         cin >> option;
         if (option == -1) {
             break;
         }
         int choice = 0; // 二级选择
-        // 3. 显示所有城市 4. 显示所有路线 5. 查询路线
+        // 3. 显示所有城市 4. 显示所有路线 5. 查询路线（按照班次）
         // 6. 查询耗时最短路径 7.查询花费最少路径 8. 查询中转次数最少路径
         string file_name = "";
         string city_from = "";
@@ -302,6 +326,12 @@ void UserOp() {
         string number = "";
         switch(option) {
             case 1:
+            cout << "3. 显示所有城市" << endl; 
+            cout << "4. 显示所有路线" << endl;
+            cout << "5. 查询路线（按照班次）" << endl;
+            cout << "6. 查询耗时最短列车线路" << endl;
+            cout << "7. 查询花费最少列车线路" << endl;
+            cout << "8. 查询中转次数最少列车线路" << endl;
             cin >> choice;
             switch(choice) {
                 case 3:
@@ -346,6 +376,9 @@ void UserOp() {
                 cin >> city_to;
                 graphT.leastTransferLine(city_from, city_to);
                 break;
+                default:
+                cout << "输入错误！请重新输入！" << endl;
+                break;
             }
             // 3. 显示所有城市
             // 4. 显示所有列车线路
@@ -355,6 +388,12 @@ void UserOp() {
             break;
 
             case 2:
+            cout << "3. 显示所有城市" << endl; 
+            cout << "4. 显示所有航线" << endl;
+            cout << "5. 查询航线（按照班次）" << endl;
+            cout << "6. 查询耗时最短航线" << endl;
+            cout << "7. 查询花费最少航线" << endl;
+            cout << "8. 查询中转次数最少航线" << endl;
             cin >> choice;
             switch(choice) {
                 case 3:
@@ -398,6 +437,9 @@ void UserOp() {
                 cout << "请输入目标城市名: ";
                 cin >> city_to;
                 graphF.leastTransferLine(city_from, city_to);
+                break;
+                default:
+                cout << "输入错误！请重新输入！" << endl;
                 break;
             }
             // 3. 显示所有城市
