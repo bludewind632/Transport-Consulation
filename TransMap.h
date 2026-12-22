@@ -34,6 +34,7 @@ struct Time {
 Time getTimebyMinute(int minute);
 bool operator<(const Time& tl, const Time& tr);
 Time operator-(Time tl, Time tr);
+Time operator+(Time tl, Time tr);
 istream& operator>>(istream& in, Time& t);
 ostream& operator<<(ostream& out, const Time& t);
 
@@ -42,7 +43,7 @@ struct LineNode {
     int to; // 目标到达城市编号
     string number; // 班次编号
     Time depart_time; // 出发时间
-    Time arrvial_time; // 到达时间
+    Time arrival_time; // 到达时间
     Time duration; // 用时
     double cost; // 票价（花费）
 };
@@ -72,7 +73,7 @@ public:
     void showAllCities();
     void showAllLines();
     void inquireLine(const string& city_from, const string& city_to);
-    void inquireLine(const string& city_from, const string& city_to, const string& number);
+    LineNode& inquireLine(const string& city_from, const string& city_to, const string& number);
     void modifyLine(const string& city_from, const string& city_to, const string& number);
 
     void shortestTimeLine(const string& city_from, const string& city_to);

@@ -1,4 +1,5 @@
 #include <iostream>
+#include <cmath>
 #include <fstream>
 #include <sstream>
 #include <stdexcept>
@@ -41,11 +42,26 @@ Time operator-(Time tl, Time tr) {
     res.day = tl.day - tr.day;
     return res;
 }
+Time operator+(Time tl, Time tr) {
+    Time res;
+    res.minute = tl.minute + tr.minute;
+    if (res.minute >= 60) {
+        res.minute -= 60;
+        tl.hour++;
+    }
+    res.hour = tl.hour + tr.hour;
+    if (res.hour >= 24) {
+        res.hour -= 24;
+        tl.day++;
+    }
+    res.day = tl.day + tr.day;
+    return res;
+}
 // 格式输入 hour:minute,+day
 istream& operator>>(istream& in, Time& t) {
     char c1, c2, c3;
     int day, hour, minute;
-    in >> hour >> c1 >> minute >> c2 >> c3 >> day;
+    if (!(in >> hour >> c1 >> minute >> c2 >> c3 >> day)) return in;
     t.hour = hour;
     t.minute = minute;
     t.day = day;
@@ -75,7 +91,7 @@ ostream& operator<<(ostream &out, const LineNode &line) {
     out << setw(10) << line.from << " " <<  setw(10) << line.to 
         << " " << setw(6) << line.number << " ";
     out.fill('0');
-    out << line.depart_time << " " << line.arrvial_time << " " << line.duration << " "
+    out << line.depart_time << " " << line.arrival_time << " " << line.duration << " "
         << setiosflags(ios_base::showpoint) << line.cost << endl;
     out.fill(' ');
     return out;
@@ -105,7 +121,7 @@ void TransMap::printLine(LineNode& line) const {
     cout << setw(10) << cities[line.from] << " " <<  setw(10) << cities[line.to]
         << " " << setw(6) << line.number << " ";
     cout.fill('0');
-    cout << line.depart_time << " " << line.arrvial_time << " " << line.duration << " "
+    cout << line.depart_time << " " << line.arrival_time << " " << line.duration << " "
         << setiosflags(ios_base::showpoint) << line.cost << endl;
     cout.fill(' ');
 }
@@ -119,17 +135,17 @@ void TransMap::dfs(const int& city_cur_id, const int& city_to_id, Time& arrival_
             total_cost += line.cost;
         }
         cout << "总花费: " << total_cost << endl;
-        cout << "总耗时: " << path.back().arrvial_time - path.front().depart_time << endl;
+        cout << "总耗时: " << path.back().arrival_time - path.front().depart_time << endl;
         cout << endl;
         return;
     }
     for (LineNode& line : lineList[city_cur_id]) {
-        if (vis[line.to] || line.depart_time > arrival_time) {
+        if (vis[line.to] || line.depart_time < arrival_time) {
             continue;
         }
         vis[line.to] = true;
         path.push_back(line);
-        dfs(line.to, city_to_id, line.arrvial_time, vis, path, cnt);
+        dfs(line.to, city_to_id, line.arrival_time, vis, path, cnt);
         path.pop_back();
         vis[line.to] = false;
     }
@@ -306,6 +322,7 @@ void TransMap::eraseLine() {
     tar.from = city_from_id;
     tar.to = city_to_id;
     tar.number = number;
+    tar.depart_time = depart_time;
     if (lineList[city_from_id].erase(tar)) {
         line_num--;
         cout << "该线路删除成功！" << endl;
@@ -361,6 +378,7 @@ void TransMap::inquireLine(const string& city_from, const string& city_to) {
     int n = cities.size();
     Time start_time(0, 0, 0);
     my_vector<bool> vis(n);
+    vis[city_from_id] = true;
     my_vector<LineNode> path;
     int cnt = 0;
     dfs(city_from_id, city_to_id, start_time, vis, path, cnt);
@@ -371,28 +389,67 @@ void TransMap::inquireLine(const string& city_from, const string& city_to) {
     }
 }
 
-void TransMap::inquireLine(const string& city_from, const string& city_to, const string& number) {
+LineNode& TransMap::inquireLine(const string& city_from, const string& city_to, const string& number) {
     int city_from_id = cityID(city_from), city_to_id = cityID(city_to);
     if (city_from_id == -1 || city_to_id == -1) {
-        cout << "起始城市或目标城市不存在！" << endl;
-        return;
+        throw invalid_argument("起始城市或目标城市不存在！");
     }
     if (city_from_id == city_to_id) {
-        cout << "起点和终点相同，查询无效！" << endl;
-        return;
+        throw invalid_argument("起点和终点相同，查询无效！");
     }
     for (LineNode& line : lineList[city_from_id]) {
         if (line.to == city_to_id && line.number == number) {
             printLine(line);
             cout << "查询成功！" << endl;
-            return;
+            return line;
         }
     }
-    cout << "查询失败，该路线不存在！" << endl;
+    throw runtime_error("查询失败，该路线不存在！");
 }
 
 void TransMap::modifyLine(const string& city_from, const string& city_to, const string& number) {
-
+    LineNode& modify_line = inquireLine(city_from, city_to, number);
+    cout << "修改从城市 " << city_from << " 到城市 " << city_to << " 的班次为 " << number << " 的路线..." << endl;
+    cout << "输入你想要修改的选项: " << endl;
+    cout << "a. 修改起始时间（depart_time）" << endl; // 路线耗时不变，arrival_time平移
+    cout << "b. 修改到达时间（arrival_time）" << endl; // 修改路线耗时
+    cout << "c. 修改票价（cost）" << endl;
+    char choice;
+    cout << "请输入: ";
+    cin >> choice;
+    Time depart_time, arrival_time;
+    Time old_duration;
+    double cost = 0;
+    switch (choice) {
+    case 'a':
+    cout << "您已选择修改起始时间！" << endl; 
+    cout << "请输入起始时间（depart_time）: ";
+    cin >> depart_time;
+    modify_line.depart_time = depart_time;
+    modify_line.arrival_time = depart_time + modify_line.duration;
+    cout << "起始时间修改成功！" << endl;
+    break;
+    case 'b':
+    cout << "您已选择修改到达时间！" << endl; 
+    cout << "请输入到达时间（arrival_time）: ";
+    cin >> arrival_time;
+    modify_line.arrival_time = arrival_time;
+    old_duration = modify_line.duration;
+    modify_line.duration = modify_line.arrival_time - modify_line.depart_time;
+    cout << "到达时间修改成功！" << endl;
+    cout << "路线总耗时从 " << old_duration << " 变为 " << modify_line.duration << endl;
+    break;
+    case 'c':
+    cout << "请输入修改后的票价: ";
+    cin >> cost;
+    modify_line.cost = cost;
+    cout << "票价修改成功！" << endl;
+    break;
+    default:
+    cout << "输入有误，修改失败！" << endl;
+    cin.clear();
+    break;
+    }
 }
 
 // 小根堆中的 my_pair 依次存储累计权值和线路编号
@@ -453,10 +510,10 @@ void TransMap::shortestTimeLine(const string& city_from, const string& city_to) 
         }
         for (int nxt_id : adj[cur_line.to]) {
             LineNode& nxt_line = lines[nxt_id];
-            if (nxt_line.depart_time < cur_line.arrvial_time) {
+            if (nxt_line.depart_time < cur_line.arrival_time) {
                 continue;
             }
-            int wait_time = (nxt_line.depart_time - cur_line.arrvial_time).getTotalMinute();
+            int wait_time = (nxt_line.depart_time - cur_line.arrival_time).getTotalMinute();
             double new_spend = dist[cur_id] + wait_time + nxt_line.duration.getTotalMinute();
             // double new_cost = dist[cur_id] + nxt_line.arrival_time.getTotalMinute() - cur_line.arrival_time.getTotalMinute();
             if (new_spend < dist[nxt_id]) {
@@ -541,7 +598,7 @@ void TransMap::minimalCostLine(const string& city_from, const string& city_to) {
         }
         for (int nxt_id : adj[cur_line.to]) {
             LineNode& nxt_line = lines[nxt_id];
-            if (nxt_line.depart_time < cur_line.arrvial_time) {
+            if (nxt_line.depart_time < cur_line.arrival_time) {
                 continue;
             }
             double new_cost = dist[cur_id] + nxt_line.cost;
@@ -635,10 +692,10 @@ void TransMap::leastTransferLine(const string& city_from, const string& city_to)
         }
         for (int nxt_id : adj[cur_line.to]) {
             LineNode& nxt_line = lines[nxt_id];
-            if (nxt_line.depart_time < cur_line.arrvial_time) {
+            if (nxt_line.depart_time < cur_line.arrival_time) {
                 continue;
             }
-            double new_shift = cur_shift + (cur_line.number == nxt_line.number ? 0 : 1);
+            int new_shift = cur_shift + (cur_line.number == nxt_line.number ? 0 : 1);
             if (new_shift < dist[nxt_id]) {
                 dist[nxt_id] = new_shift;
                 pre[nxt_id] = cur_id;
