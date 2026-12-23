@@ -13,8 +13,19 @@ bool login();
 void UserOp();
 
 int main() {
-    // LOGO
     cout << "欢迎进入全国交通资讯系统！" << endl;
+    cout << " __________ ________ __          ___     __ _______  ________ ________ ________ __________" << endl;
+    cout << "/___  ____// ===== //  \\        / * |   / // _____/ /  ^_^  // ____  // ===== //___  ____/" << endl;
+    cout << "   / /    /_=====_// /\\ \\      / /| |  / / \\ \\     /  _____// /   / //_=====_/    / /" << endl;
+    cout << "  / /    / / \\    / /__\\ \\    / / | | / /   \\ \\   /  /     / / * / // / \\        / /" << endl;
+    cout << " / /    / / \\ \\  / ______ \\  / /  | |/ /_____\\ \\ /  /     / /___/ // / \\ \\      / /" << endl;
+    cout << "/_/    /_/   \\_\\/_/      \\_\\/_/   |___//_______//__/     /_______//_/   \\_\\    /_/" << endl;
+    //  __________ ________ _____      ___     __ _________  ________ ________ ________ __________
+    // /___   ___// ===== // __  |    / * |   / // _______/ /  ^_^  // ____  // ===== //___   ___/
+    //    /  /   /_=====_// /  | |   / /| |  / / \ \       /  _____// /   / //_=====_/    /  /
+    //   /  /   / / \    / /___| |  / / | | / /    \ \    /  /     / / * / // / \        /  /
+    //  /  /   / / \ \  / _____  | / /  | |/ /_______\ \ /  /     / /___/ // / \ \      /  /
+    // /__/   /_/   \_\/_/     |_|/_/   |___//_________//__/     /_______//_/   \_\    /__/
     int identity = 0;
     while (identity != -1) {
         cout << "请输入您的身份: " << endl;
@@ -68,6 +79,7 @@ void AdminOp() {
         // 10. 显示所有城市 11. 显示所有路线
         // 12. 查询耗时最短路径 13.查询花费最少路径 14. 查询中转次数最少路径
         // 15. 查询路线（所有） 16. 修改线路信息
+        // 17. 查询线路（按班次）
         string number;
         string file_name = "";
         string city_name = "";
@@ -141,6 +153,7 @@ void AdminOp() {
             cout << "14. 查询中转最少列车线路" << endl;
             cout << "15. 查询路线（所有）" << endl;
             cout << "16. 修改线路信息" << endl;
+            cout << "17. 查询线路（按班次）" << endl;
             cout << "请选择: ";
             cin >> choice;
             switch(choice) {
@@ -191,6 +204,20 @@ void AdminOp() {
                 cout << "请输入班次: ";
                 cin >> number;
                 graphT.modifyLine(city_from, city_to, number);
+                break;
+                case 17:
+                cout << "您已选择查询线路（按班次）" << endl;
+                cout << "请输入起始城市名: ";
+                cin >> city_from;
+                cout << "请输入目标城市名: ";
+                cin >> city_to;
+                cout << "请输入班次: ";
+                cin >> number;
+                try {
+                    graphT.inquireLine(city_from, city_to, number);
+                } catch (const exception& e) {
+                    cout << e.what() << endl;
+                }
                 break;
                 default:
                 cout << "输入错误！请重新输入！" << endl;
@@ -271,6 +298,7 @@ void AdminOp() {
             cout << "14. 查询中转最少航线" << endl;
             cout << "15. 查询路线（所有）" << endl;
             cout << "16. 修改线路信息" << endl;
+            cout << "17. 查询线路（按班次）" << endl;
             cout << "请选择: ";
             cin >> choice;
             switch(choice) {
@@ -321,6 +349,20 @@ void AdminOp() {
                 cout << "请输入班次: ";
                 cin >> number;
                 graphF.modifyLine(city_from, city_to, number);
+                break;
+                case 17:
+                cout << "您已选择查询航线（按班次）" << endl;
+                cout << "请输入起始城市名: ";
+                cin >> city_from;
+                cout << "请输入目标城市名: ";
+                cin >> city_to;
+                cout << "请输入班次: ";
+                cin >> number;
+                try {
+                    graphF.inquireLine(city_from, city_to, number);
+                } catch (const exception& e) {
+                    cout << e.what() << endl;
+                }
                 break;
                 default:
                 cout << "输入错误！请重新输入！" << endl;

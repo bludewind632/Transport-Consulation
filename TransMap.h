@@ -11,6 +11,7 @@ using namespace std;
 
 struct Time {
     // 时间格式: hour:minute,+day
+    // 示例: 20:00,+1 表示 第一天晚上20点
     int hour;
     int minute;
     int day;

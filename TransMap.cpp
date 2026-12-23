@@ -96,7 +96,7 @@ ostream& operator<<(ostream &out, const LineNode &line) {
     out.fill(' ');
     return out;
 }
-// <<重载存在问题，line.from只能打印城市编号不能打印城市名称
+// <<重载存在问题，line.from只能打印城市编号不能打印城市名称，所以我们不用重载了
 
 // bool TransMap::exist(const string& city_name) {
 //     for (int i = 0; i < cities.size(); i++) {
@@ -115,6 +115,8 @@ int TransMap::cityID(const string& city_name) {
     }
     return -1;
 }
+// O(n), n为cities.size()
+
 // 打印线路信息
 void TransMap::printLine(LineNode& line) const {
     // cout << "出发城市|到达城市|班次名|出发时间|到达时间|路程用时|路程票价" << endl;
@@ -150,6 +152,7 @@ void TransMap::dfs(const int& city_cur_id, const int& city_to_id, Time& arrival_
         vis[line.to] = false;
     }
 }
+// O(V + E), V = city_num每座城市只访问一次, 递归深度不超过E = line_num每条边也只遍历一次
 
 void TransMap::addCityFromFile(const string& file_name) {
     cout << "开始从 " << file_name << " 中添加城市..." << endl;
@@ -179,6 +182,7 @@ void TransMap::addCity(const string& city_name) {
     city_num++;
     cout << "城市 " << city_name << " 添加成功！" << endl;
 }
+// O(1)
 
 void TransMap::eraseCity(const string& city_name) {
     int city_id = cityID(city_name);
@@ -211,6 +215,7 @@ void TransMap::eraseCity(const string& city_name) {
     city_num--;
     cout << "城市 " << city_name << " 删除成功！" << endl;
 }
+// O(n + V + E * E), n是lineList[city_id]链表大小, E是lineList存储的所有边的个数, erase删除又会有时间复杂度
 
 void TransMap::addLineFromFile(const string& file_name) {
     cout << "开始从 " << file_name << " 中添加线路..." << endl;
@@ -285,6 +290,7 @@ void TransMap::addLine() {
     cout << "该路线添加成功！" << endl;
     // 线路信息输入的安全性检查不完善 
 }
+// O(V), 查找城市ID需要遍历V个城市节点, 头插时间复杂度为O(1)
 
 void TransMap::eraseLine() {
     cout << "正在删除路线..." << endl;
@@ -330,6 +336,7 @@ void TransMap::eraseLine() {
         cout << "该线路不存在，删除无效！" << endl;
     }
 }
+// O(V + n), V为城市节点个数, n为lineList[city_from_id]链表长度
 
 void TransMap::showAllCities() {
     if (city_num == 0) {
@@ -452,7 +459,6 @@ void TransMap::modifyLine(const string& city_from, const string& city_to, const 
     }
 }
 
-// 小根堆中的 my_pair 依次存储累计权值和线路编号
 void TransMap::shortestTimeLine(const string& city_from, const string& city_to) {
     int city_from_id = cityID(city_from);
     int city_to_id = cityID(city_to);
@@ -627,6 +633,7 @@ void TransMap::minimalCostLine(const string& city_from, const string& city_to) {
     }
     cout << "总花费为 " << dist[end_id] << " 元" << endl;
 }
+// O((2V) + (V + E)+ (3E) + (ElogE) + E*E), E为总的线路数量, 堆操作是ElogE, Dijsktra可能得到E*E
 
 // 还存在一个问题: 同一班车不同日期发车
 // line1. 北京到济南G101 day01
